@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - ScholarMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #020024 0%, #0d001a 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #020024 0%, #1a0033 100%);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+            padding: 1rem 0;
+            border-bottom: 3px solid #00d4ff;
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .navbar-brand i {
+            margin-right: 8px;
+            color: #00d4ff;
+        }
+
+        /* Admin Login Wrapper */
+        .auth-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 30px 20px;
+        }
+
+        .admin-login-container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            overflow: hidden;
+            animation: slideInUp 0.6s ease;
+            border: 2px solid #020024;
+        }
+
+        .admin-login-header {
+            background: linear-gradient(135deg, #020024 0%, #0d001a 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-login-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="1200" height="120" fill="url(%23grid)"/></svg>');
+            opacity: 0.5;
+        }
+
+        .admin-icon-wrapper {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #00d4ff;
+            z-index: 1;
+            position: relative;
+            animation: bounce 2s infinite;
+        }
+
+        .admin-login-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .admin-login-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+            z-index: 1;
+            position: relative;
+        }
+
+        .security-badge {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid #00d4ff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 10px;
+            z-index: 1;
+            position: relative;
+            color: #00d4ff;
+        }
+
+        .admin-login-body {
+            padding: 45px 35px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .form-control:focus {
+            border-color: #020024;
+            box-shadow: 0 0 0 3px rgba(2, 0, 36, 0.1);
+            outline: none;
+            background: white;
+        }
+
+        .form-control::placeholder {
+            color: #999;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #020024;
+            font-size: 1.1rem;
+        }
+
+        .form-group-wrapper {
+            position: relative;
+        }
+
+        .form-group-wrapper .form-control {
+            padding-left: 45px;
+        }
+
+        .form-check {
+            margin-bottom: 20px;
+        }
+
+        .form-check-input {
+            width: 1.2rem;
+            height: 1.2rem;
+            margin-top: 0.3rem;
+            cursor: pointer;
+            border: 2px solid #020024;
+            accent-color: #020024;
+        }
+
+        .form-check-label {
+            margin-left: 8px;
+            font-size: 0.9rem;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .btn-admin-login {
+            background: linear-gradient(135deg, #020024 0%, #0d001a 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 14px 30px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-admin-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-admin-login:hover::before {
+            left: 100%;
+        }
+
+        .btn-admin-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(2, 0, 36, 0.4);
+            color: white;
+        }
+
+        .btn-admin-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .admin-footer {
+            text-align: center;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .admin-footer a {
+            color: #020024;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .admin-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .security-info {
+            background: rgba(0, 212, 255, 0.05);
+            border-left: 4px solid #00d4ff;
+            padding: 12px 15px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            color: #333;
+            margin-top: 15px;
+        }
+
+        .security-info i {
+            color: #00d4ff;
+            margin-right: 8px;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .admin-login-container {
+                border-radius: 15px;
+            }
+
+            .admin-login-header {
+                padding: 35px 20px;
+            }
+
+            .admin-login-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .admin-login-body {
+                padding: 30px 20px;
+            }
+
+            .admin-icon-wrapper {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="home.html">
+                <i class="fas fa-shield-alt"></i> ScholarMate Admin
+            </a>
+            <a class="btn btn-sm btn-outline-light" href="home.html" style="position: absolute; right: 20px;">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </nav>
+
+    <div class="auth-wrapper">
+        <div class="admin-login-container">
+            <div class="admin-login-header">
+                <div class="admin-icon-wrapper">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h2>Admin Access</h2>
+                <p>Secure Administration Portal</p>
+                <div class="security-badge">
+                    <i class="fas fa-lock"></i> Secure Connection
+                </div>
+            </div>
+
+            <div class="admin-login-body">
+                <form id="admin-login-form" action="#" method="post">
+                    <div class="form-group">
+                        <label for="name" class="form-label">
+                            <i class="fas fa-user"></i> Username
+                        </label>
+                        <div class="form-group-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="name" 
+                                name="name" 
+                                placeholder="Enter admin username"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="form-group-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input 
+                                type="password" 
+                                class="form-control" 
+                                id="password" 
+                                name="password" 
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                        <label class="form-check-label" for="remember">
+                            Remember me on this device
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-admin-login">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+
+                    <div class="security-info">
+                        <i class="fas fa-info-circle"></i>
+                        This is a restricted area. Only authorized administrators can access this portal.
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-footer">
+                <p><i class="fas fa-copyright"></i> 2025 ScholarMate Admin Panel. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const password = document.getElementById('password').value;
+            const submitBtn = document.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+
+            // Show loading state
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+            submitBtn.disabled = true;
+
+            // Simulate network delay
+            setTimeout(() => {
+                if (name === 'admin' && password === 'admin@2005') {
+                    // Store admin session
+                    sessionStorage.setItem('adminAuthenticated', 'true');
+                    if (document.getElementById('remember').checked) {
+                        localStorage.setItem('adminUsername', name);
+                    }
+                    
+                    // Redirect to admin dashboard
+                    window.location.href = 'admin.html';
+                } else {
+                    alert('Invalid credentials. Please try again.');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    document.getElementById('password').value = '';
+                    document.getElementById('password').focus();
+                }
+            }, 1000);
+        });
+
+        // Pre-fill username if remembered
+        window.addEventListener('load', function() {
+            const rememberedUsername = localStorage.getItem('adminUsername');
+            if (rememberedUsername) {
+                document.getElementById('name').value = rememberedUsername;
+                document.getElementById('remember').checked = true;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Scholarships - ScholarMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Core */
+        body {
+            background: linear-gradient(135deg, #020024 0%, #0d001a 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        /* Navbar overrides */
+        .navbar {
+            background: linear-gradient(135deg, #020024 0%, #0d001a 100%) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .navbar-brand, .nav-link {
+            color: #fff !important;
+            font-weight: 600;
+        }
+        .nav-link.active {
+            color: #00d4ff !important;
+        }
+        .nav-link:hover {
+            color: #00d4ff !important;
+        }
+
+        /* Scholarships container */
+        .scholarships-container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 40px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            animation: slideInUp 0.6s ease;
+        }
+
+        /* Title */
+        .scholarships-container h2 {
+            color: #020024;
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Cards */
+        .scholarship-card {
+            border-left: 5px solid #00d4ff;
+            border-radius: 12px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+        }
+        .scholarship-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .scholarship-card .card-title {
+            font-weight: 700;
+            color: #020024;
+        }
+        .scholarship-card .card-text {
+            color: #555;
+        }
+        .scholarship-thumb {
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .scholarship-thumb:hover {
+            transform: scale(1.02);
+        }
+
+        /* Status alert modifications */
+        #status-alert h5 {
+            font-weight: 700;
+            color: #020024;
+        }
+
+        /* Button styling */
+        .btn-primary {
+            background: linear-gradient(135deg, #020024 0%, #0d001a 100%);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(2,0,36,0.3);
+        }
+
+        @keyframes slideInUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="home.html">ScholarMate</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">My Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="scholarships.html">Scholarships</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="documents.html">Documents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="home.html">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="scholarships-container">
+            <div id="status-alert" class="alert alert-info" style="display: none;">
+                <h5><i class="fas fa-info-circle me-2"></i>Your Application Status</h5>
+                <p id="status-message">Loading...</p>
+            </div>
+            <h2 class="text-center mb-4">Available Scholarships</h2>
+            <div id="scholarships-container" class="row">
+                <!-- Scholarships will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function loadUserStatus() {
+            const email = localStorage.getItem('userEmail');
+            if (!email) {
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:3001/admin/users');
+                const users = await response.json();
+                const user = users.find(u => u.email === email);
+
+                if (user && user.profile) {
+                    const statusAlert = document.getElementById('status-alert');
+                    const statusMessage = document.getElementById('status-message');
+
+                    let message = '';
+                    let alertClass = 'alert-info';
+
+                    if (user.profile.status === 'approved') {
+                        message = '🎉 Congratulations! Your scholarship application has been approved.';
+                        alertClass = 'alert-success';
+                    } else if (user.profile.status === 'rejected') {
+                        message = 'Your scholarship application has been reviewed. Please contact the administration for more details.';
+                        alertClass = 'alert-warning';
+                    } else {
+                        message = 'Your application is under review. We will notify you once a decision is made.';
+                        alertClass = 'alert-info';
+                    }
+
+                    if (user.profile.documentsUploaded) {
+                        message += ' Your documents have been uploaded successfully.';
+                    } else {
+                        message += ' Please upload your required documents to complete your application.';
+                    }
+
+                    statusAlert.className = `alert ${alertClass}`;
+                    statusMessage.textContent = message;
+                    statusAlert.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading user status:', error);
+            }
+        }
+
+        async function loadScholarships() {
+            try {
+                const response = await fetch('http://localhost:3001/notices');
+                const notices = await response.json();
+                const container = document.getElementById('scholarships-container');
+                if (notices.length === 0) {
+                    container.innerHTML = '<p class="text-center">No scholarships available at the moment.</p>';
+                    return;
+                }
+                container.innerHTML = notices.map(notice => `
+                    <div class="col-md-6">
+                        <div class="card scholarship-card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fas fa-graduation-cap me-2"></i>${notice.title}</h5>
+                                <p class="card-text">${notice.description}</p>
+                                ${notice.image_path ? `<img src="http://localhost:3001/uploads/${notice.image_path}" class="img-fluid mb-2 scholarship-thumb" style="max-height: 200px; cursor: pointer;" data-title="${escapeHtml(notice.title)}" data-desc="${escapeHtml(notice.description)}" data-url="http://localhost:3001/uploads/${notice.image_path}" />` : ''}
+                                <button class="btn btn-primary" onclick="applyForScholarship(${notice.id})">Apply Now</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Attach click handlers to scholarship images
+                document.querySelectorAll('#scholarships-container img.scholarship-thumb').forEach(img => {
+                    img.addEventListener('click', () => {
+                        showScholarshipModal(img.dataset.title, img.dataset.desc, img.dataset.url);
+                    });
+                });
+            } catch (error) {
+                console.error('Error loading scholarships:', error);
+                document.getElementById('scholarships-container').innerHTML = '<p class="text-center text-danger">Error loading scholarships.</p>';
+            }
+        }
+
+        function applyForScholarship(scholarshipId) {
+            // Redirect to documents page with scholarship ID
+            window.location.href = `documents.html?scholarship=${scholarshipId}`;
+        }
+
+        // Show modal for scholarship image + details
+        function showScholarshipModal(title, description, imageUrl) {
+            const modalEl = document.getElementById('scholarshipModal');
+            if (!modalEl) return;
+            document.getElementById('scholarshipModalLabel').textContent = title || 'Scholarship';
+            const body = document.getElementById('scholarshipModalBody');
+            let html = '';
+            if (imageUrl) html += `<img src="${imageUrl}" class="img-fluid mb-3" />`;
+            if (description) html += `<p>${description}</p>`;
+            body.innerHTML = html;
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+        }
+
+        // Utility to escape HTML for data attributes
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Load status on page load
+        loadUserStatus();
+        loadScholarships();
+        </script>
+
+        <!-- Scholarship Modal -->
+        <div class="modal fade" id="scholarshipModal" tabindex="-1" aria-labelledby="scholarshipModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="scholarshipModalLabel">Scholarship</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="scholarshipModalBody">
+                        <!-- Scholarship image + description inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+</body>
+</html>

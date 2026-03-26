@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ScholarMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #020024 0%, #1a0033 100%);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 0 8px;
+        }
+
+        .nav-link:hover {
+            color: #00d4ff !important;
+        }
+
+        /* Main Container */
+        .dashboard-wrapper {
+            padding: 30px 0;
+            min-height: calc(100vh - 70px);
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            animation: slideInDown 0.6s ease;
+        }
+
+        .dashboard-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #020024;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            animation: slideInUp 0.6s ease 0.1s both;
+        }
+
+        .progress-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-icon {
+            font-size: 1.5rem;
+            color: #020024;
+        }
+
+        .progress-bar-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .progress-item {
+            text-align: center;
+        }
+
+        .progress-item-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-item-percent {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #020024;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            background: #e0e0e0;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #020024 0%, #0d001a 100%);
+            transition: width 0.6s ease;
+        }
+
+        /* Form Section */
+        .form-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            animation: slideInUp 0.6s ease 0.2s both;
+        }
+
+        .form-section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #020024;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-section-icon {
+            font-size: 1.8rem;
+            color: #020024;
+            background: rgba(2, 0, 36, 0.1);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-control,
+        .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #020024;
+            box-shadow: 0 0 0 3px rgba(2, 0, 36, 0.1);
+            outline: none;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-section-divider {
+            border-top: 2px solid #f0f0f0;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .form-section-divider::after {
+            content: attr(data-label);
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: white;
+            padding: 0 10px;
+            font-weight: 600;
+            color: #020024;
+            font-size: 0.9rem;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #020024 0%, #0d001a 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 14px 40px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(2, 0, 36, 0.3);
+            color: white;
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .required-indicator {
+            color: #d32f2f;
+            margin-left: 4px;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                padding: 20px;
+            }
+
+            .dashboard-title {
+                font-size: 1.5rem;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-bar-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="home.html">
+                <i class="fas fa-graduation-cap"></i> ScholarMate
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="scholarships.html">
+                            <i class="fas fa-book"></i> Scholarships
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="documents.html">
+                            <i class="fas fa-file"></i> Documents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-chart-line"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="home.html">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </h1>
+                <p class="dashboard-subtitle">Complete your profile to unlock all scholarship opportunities</p>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-title">
+                    <i class="fas fa-chart-pie progress-icon"></i>
+                    Profile Completion Status
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-item">
+                        <div class="progress-item-label">Personal Information</div>
+                        <div class="progress-item-percent" id="personal-percent">0%</div>
+                        <div class="progress">
+                            <div class="progress-bar" id="personal-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-item-label">Academic Details</div>
+                        <div class="progress-item-percent" id="academic-percent">0%</div>
+                        <div class="progress">
+                            <div class="progress-bar" id="academic-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-item-label">Overall</div>
+                        <div class="progress-item-percent" id="overall-percent">0%</div>
+                        <div class="progress">
+                            <div class="progress-bar" id="overall-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <div class="form-section-icon">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    Complete Your Profile
+                </h2>
+
+                <form id="profile-form" action="#" method="post">
+                    <!-- Personal Information -->
+                    <div class="form-section-divider" data-label="Personal Information"></div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name" class="form-label">
+                                <i class="fas fa-user"></i> Full Name
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="age" class="form-label">
+                                <i class="fas fa-birthday-cake"></i> Age
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="number" class="form-control" id="age" name="age" placeholder="25" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender" class="form-label">
+                                <i class="fas fa-venus-mars"></i> Gender
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <select class="form-select" id="gender" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mobile" class="form-label">
+                                <i class="fas fa-phone"></i> Mobile Number
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="tel" class="form-control" id="mobile" name="mobile" placeholder="+1 (555) 123-4567" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i> Address
+                            <span class="required-indicator">*</span>
+                        </label>
+                        <textarea class="form-control" id="address" name="address" placeholder="Enter your street address" required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city" class="form-label">
+                                <i class="fas fa-city"></i> City
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="city" name="city" placeholder="New York" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="state" class="form-label">
+                                <i class="fas fa-flag"></i> State
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="state" name="state" placeholder="NY" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="zip" class="form-label">
+                                <i class="fas fa-mailbox"></i> ZIP Code
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="zip" name="zip" placeholder="10001" required>
+                        </div>
+                    </div>
+
+                    <!-- Academic Information -->
+                    <div class="form-section-divider" data-label="Academic Information"></div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="register_number" class="form-label">
+                                <i class="fas fa-id-card"></i> Register Number
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="register_number" name="register_number" placeholder="REG-2024-001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="school" class="form-label">
+                                <i class="fas fa-graduation-cap"></i> School/University
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="school" name="school" placeholder="Harvard University" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="course" class="form-label">
+                                <i class="fas fa-book"></i> Course/Major
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="course" name="course" placeholder="Computer Science" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="year" class="form-label">
+                                <i class="fas fa-calendar"></i> Year of Study
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <select class="form-select" id="year" name="year" required>
+                                <option value="">Select Year</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="graduate">Graduate</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gpa" class="form-label">
+                                <i class="fas fa-star"></i> GPA
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <input type="number" step="0.01" class="form-control" id="gpa" name="gpa" placeholder="3.85" min="0" max="4" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-submit">
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Update progress on form input
+        function updateProgress() {
+            const personalFields = ['name', 'age', 'gender', 'mobile', 'address', 'city', 'state', 'zip'];
+            const academicFields = ['register_number', 'school', 'course', 'year', 'gpa'];
+
+            let personalFilled = 0;
+            personalFields.forEach(field => {
+                if (document.getElementById(field).value.trim()) {
+                    personalFilled++;
+                }
+            });
+
+            let academicFilled = 0;
+            academicFields.forEach(field => {
+                if (document.getElementById(field).value.trim()) {
+                    academicFilled++;
+                }
+            });
+
+            const personalPercent = Math.round((personalFilled / personalFields.length) * 100);
+            const academicPercent = Math.round((academicFilled / academicFields.length) * 100);
+            const overallPercent = Math.round((personalPercent + academicPercent) / 2);
+
+            document.getElementById('personal-percent').textContent = personalPercent + '%';
+            document.getElementById('academic-percent').textContent = academicPercent + '%';
+            document.getElementById('overall-percent').textContent = overallPercent + '%';
+
+            document.getElementById('personal-progress').style.width = personalPercent + '%';
+            document.getElementById('academic-progress').style.width = academicPercent + '%';
+            document.getElementById('overall-progress').style.width = overallPercent + '%';
+        }
+
+        // Listen to all form inputs
+        const formInputs = document.querySelectorAll('#profile-form input, #profile-form select, #profile-form textarea');
+        formInputs.forEach(input => {
+            input.addEventListener('input', updateProgress);
+            input.addEventListener('change', updateProgress);
+        });
+
+        document.getElementById('profile-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Check if all required fields are filled
+            const requiredFields = ['name', 'age', 'gender', 'mobile', 'address', 'city', 'state', 'zip', 'register_number', 'school', 'course', 'year', 'gpa'];
+            let missingFields = [];
+            
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field);
+                if (!element.value.trim()) {
+                    missingFields.push(field);
+                    element.style.borderColor = '#d32f2f';
+                } else {
+                    element.style.borderColor = '';
+                }
+            });
+            
+            if (missingFields.length > 0) {
+                alert('Please fill in all required fields: ' + missingFields.join(', '));
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            data.email = localStorage.getItem('userEmail');
+
+            console.log('Form data:', data);
+            console.log('User email from localStorage:', data.email);
+
+            if (!data.email) {
+                alert('Please login first');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = document.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            submitBtn.disabled = true;
+
+            try {
+                console.log('Sending request to server...');
+                const response = await fetch('http://localhost:3001/save-profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                console.log('Response status:', response.status);
+                
+                let result;
+                try {
+                    result = await response.json();
+                } catch (jsonError) {
+                    console.error('JSON parse error:', jsonError);
+                    result = { error: 'Invalid response from server' };
+                }
+                
+                console.log('Response data:', result);
+                
+                if (response.ok) {
+                    alert('Profile saved successfully!');
+                    window.location.href = 'profile.html';
+                } else {
+                    alert('Error saving profile: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                alert('Network error: Unable to connect to server. Please check your internet connection and try again.');
+            } finally {
+                // Reset button state
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Initial progress update
+        updateProgress();
+    </script>
+</body>
+</html>
